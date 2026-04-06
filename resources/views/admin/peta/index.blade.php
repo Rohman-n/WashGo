@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Lokasi — WashGo Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; display: flex; min-height: 100vh; }
+
+        .sidebar { width: 240px; min-height: 100vh; background: #1A56A0; color: #fff; position: fixed; top: 0; left: 0; z-index: 100; }
+        .sidebar-logo { padding: 24px 20px; font-size: 22px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo span { font-size: 13px; font-weight: 400; display: block; opacity: 0.7; margin-top: 2px; }
+        .sidebar-menu { padding: 16px 0; }
+        .menu-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,0.8); text-decoration: none; transition: background 0.2s; }
+        .menu-item:hover, .menu-item.active { background: rgba(255,255,255,0.15); color: #fff; }
+        .menu-item.active { border-left: 3px solid #fff; }
+        .menu-section { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.4); padding: 16px 20px 6px; }
+        .logout-form { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); position: absolute; bottom: 0; width: 100%; }
+        .btn-logout { width: 100%; padding: 10px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 13px; cursor: pointer; }
+
+        .main { margin-left: 240px; flex: 1; padding: 28px; display: flex; flex-direction: column; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .topbar h1 { font-size: 20px; font-weight: 600; color: #1a2a3a; }
+        .admin-badge { background: #1A56A0; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; }
+
+        .content-grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; flex: 1; }
+
+        /* Peta */
+        .map-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow: hidden; }
+        .map-header { padding: 14px 20px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .map-header h2 { font-size: 14px; font-weight: 600; color: #1a2a3a; }
+        .map-count { font-size: 12px; color: #888; }
+        #map { width: 100%; height: 520px; }
+
+        /* List pesanan */
+        .list-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; }
+        .list-header { padding: 14px 20px; border-bottom: 1px solid #f0f0f0; }
+        .list-header h2 { font-size: 14px; font-weight: 600; color: #1a2a3a; }
+        .list-body { overflow-y: auto; flex: 1; max-height: 520px; }
+        .pesanan-item { padding: 14px 16px; border-bottom: 1px solid #f9f9f9; cursor: pointer; transition: background 0.15s; }
+        .pesanan-item:hover { background: #f0f7ff; }
+        .pesanan-item:last-child { border-bottom: none; }
+        .pesanan-item.active { background: #e3f2fd; border-left: 3px solid #1A56A0; }
+        .pi-code { font-size: 12px; font-weight: 600; color: #1A56A0; }
+        .pi-name { font-size: 13px; font-weight: 500; color: #1a2a3a; margin-top: 2px; }
+        .pi-paket { font-size: 11px; color: #888; margin-top: 2px; }
+        .pi-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+        .pi-harga { font-size: 12px; font-weight: 500; color: #333; }
+
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 500; }
+        .badge-pending        { background: #fff3e0; color: #e65100; }
+        .badge-dikonfirmasi   { background: #e3f2fd; color: #1565c0; }
+        .badge-dalam_perjalanan { background: #f3e5f5; color: #6a1b9a; }
+        .badge-tiba           { background: #e0f2f1; color: #00695c; }
+        .badge-selesai        { background: #e8f5e9; color: #2e7d32; }
+        .badge-dibatalkan     { background: #ffebee; color: #c62828; }
+
+        .legend { display: flex; gap: 16px; padding: 10px 20px; border-top: 1px solid #f0f0f0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #555; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+        .empty-list { text-align: center; padding: 40px 20px; color: #aaa; font-size: 13px; }
+
+        /* Info window custom */
+        .iw-title { font-weight: 600; font-size: 13px; color: #1a2a3a; margin-bottom: 4px; }
+        .iw-row { font-size: 12px; color: #555; margin-bottom: 2px; }
+        .iw-link { font-size: 12px; color: #1A56A0; text-decoration: none; display: inline-block; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
+        <nav class="sidebar-menu">
+            <div class="menu-section">Menu</div>
+            <a href="{{ route('admin.dashboard') }}" class="menu-item">📊 Dashboard</a>
+            <a href="{{ route('admin.pelanggan.index') }}" class="menu-item">👥 Pelanggan</a>
+            <a href="{{ route('admin.karyawan.index') }}" class="menu-item">🧹 Karyawan</a>
+            <a href="{{ route('admin.paket.index') }}" class="menu-item">📦 Paket Layanan</a>
+            <a href="{{ route('admin.pesanan.index') }}" class="menu-item">🧾 Pesanan</a>
+            <a href="{{ route('admin.peta.index') }}" class="menu-item active">🗺️ Peta Lokasi</a>
+        </nav>
+        <div class="logout-form">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn-logout">Keluar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <h1>Peta Lokasi Pesanan</h1>
+            <span class="admin-badge">{{ auth()->user()->name }}</span>
+        </div>
+
+        <div class="content-grid">
+            {{-- Peta --}}
+            <div class="map-card">
+                <div class="map-header">
+                    <h2>Lokasi Pesanan Aktif</h2>
+                    <span class="map-count">{{ $pesanan->count() }} pesanan aktif</span>
+                </div>
+                <div id="map"></div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#e65100;"></div> Menunggu
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#1565c0;"></div> Dikonfirmasi
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#6a1b9a;"></div> Dalam Perjalanan
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#00695c;"></div> Tiba
+                    </div>
+                </div>
+            </div>
+
+            {{-- List Pesanan --}}
+            <div class="list-card">
+                <div class="list-header">
+                    <h2>Pesanan Terbaru (20)</h2>
+                </div>
+                <div class="list-body">
+                    @forelse($semuaPesanan as $p)
+                    <div class="pesanan-item"
+                         id="item-{{ $p->id }}"
+                         onclick="focusMarker({{ $p->latitude }}, {{ $p->longitude }}, {{ $p->id }})">
+                        <div class="pi-code">{{ $p->order_code }}</div>
+                        <div class="pi-name">{{ $p->pelanggan->name ?? '-' }}</div>
+                        <div class="pi-paket">{{ $p->paket->nama ?? '-' }}</div>
+                        <div class="pi-footer">
+                            <span class="pi-harga">Rp {{ number_format($p->total_harga, 0, ',', '.') }}</span>
+                            <span class="badge badge-{{ $p->status }}">{{ $p->label_status }}</span>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="empty-list">Belum ada pesanan</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Data pesanan untuk JavaScript --}}
+    <script>
+        const pesananData = {!! $pesanan->map(function($p) {
+            return [
+                'id'        => $p->id,
+                'code'      => $p->order_code,
+                'pelanggan' => $p->pelanggan->name ?? '-',
+                'paket'     => $p->paket->nama ?? '-',
+                'karyawan'  => $p->karyawan->name ?? 'Belum diassign',
+                'harga'     => number_format($p->total_harga, 0, ',', '.'),
+                'status'    => $p->status,
+                'label'     => $p->label_status,
+                'alamat'    => $p->alamat,
+                'lat'       => (float) $p->latitude,
+                'lng'       => (float) $p->longitude,
+                'url'       => route('admin.pesanan.show', $p->id),
+            ];
+        }));
+
+        const markerColors = {
+            'pending':          '#e65100',
+            'dikonfirmasi':     '#1565c0',
+            'dalam_perjalanan': '#6a1b9a',
+            'tiba':             '#00695c',
+            'selesai':          '#2e7d32',
+            'dibatalkan':       '#c62828',
+        };
+
+        let map;
+        let markers = {};
+        let infoWindow;
+        let activeItem = null;
+
+        function initMap() {
+            // Default center: Indonesia
+            const center = pesananData.length > 0
+                ? { lat: pesananData[0].lat, lng: pesananData[0].lng }
+                : { lat: -2.5, lng: 118.0 };
+
+            map = new google.maps.Map(document.getElementById('map'), {
+                zoom: pesananData.length > 0 ? 14 : 5,
+                center: center,
+                mapTypeControl: false,
+                streetViewControl: false,
+                fullscreenControl: true,
+            });
+
+            infoWindow = new google.maps.InfoWindow();
+
+            // Buat marker untuk setiap pesanan
+            pesananData.forEach(function(p) {
+                const marker = new google.maps.Marker({
+                    position: { lat: p.lat, lng: p.lng },
+                    map: map,
+                    title: p.code,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 10,
+                        fillColor: markerColors[p.status] || '#888',
+                        fillOpacity: 1,
+                        strokeColor: '#fff',
+                        strokeWeight: 2,
+                    }
+                });
+
+                marker.addListener('click', function() {
+                    showInfo(marker, p);
+                });
+
+                markers[p.id] = marker;
+            });
+
+            // Fit bounds jika ada marker
+            if (pesananData.length > 1) {
+                const bounds = new google.maps.LatLngBounds();
+                pesananData.forEach(p => bounds.extend({ lat: p.lat, lng: p.lng }));
+                map.fitBounds(bounds);
+            }
+        }
+
+        function showInfo(marker, p) {
+            const content = `
+                <div style="font-family:Segoe UI,sans-serif;min-width:200px;">
+                    <div class="iw-title" style="font-weight:600;font-size:13px;margin-bottom:6px;">${p.code}</div>
+                    <div class="iw-row" style="font-size:12px;color:#555;margin-bottom:2px;">👤 ${p.pelanggan}</div>
+                    <div class="iw-row" style="font-size:12px;color:#555;margin-bottom:2px;">📦 ${p.paket}</div>
+                    <div class="iw-row" style="font-size:12px;color:#555;margin-bottom:2px;">🧹 ${p.karyawan}</div>
+                    <div class="iw-row" style="font-size:12px;color:#555;margin-bottom:2px;">📍 ${p.alamat}</div>
+                    <div class="iw-row" style="font-size:12px;color:#555;margin-bottom:6px;">💰 Rp ${p.harga}</div>
+                    <a href="${p.url}" style="font-size:12px;color:#1A56A0;text-decoration:none;">
+                        Lihat Detail →
+                    </a>
+                </div>
+            `;
+            infoWindow.setContent(content);
+            infoWindow.open(map, marker);
+        }
+
+        function focusMarker(lat, lng, id) {
+            // Hapus active sebelumnya
+            if (activeItem) {
+                document.getElementById('item-' + activeItem)?.classList.remove('active');
+            }
+
+            // Set active baru
+            activeItem = id;
+            document.getElementById('item-' + id)?.classList.add('active');
+
+            // Pan ke marker
+            map.panTo({ lat: lat, lng: lng });
+            map.setZoom(16);
+
+            // Buka info window jika ada marker
+            if (markers[id]) {
+                const p = pesananData.find(p => p.id === id);
+                if (p) showInfo(markers[id], p);
+            }
+        }
+    </script>
+
+    {{-- Load Google Maps API --}}
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key={{ $apiKey }}&callback=initMap"
+        async defer>
+    </script>
+</body>
+</html>
