@@ -56,10 +56,10 @@
         .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
         .topbar h1 { font-size: 30px; font-weight: 800; color: #072645; }
         .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #666; }
-        /* admin profile */
+        .topbar-left { display: flex; align-items: center; gap: 12px; } 
         .admin-profile { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
         .notification-bell { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
-
+        .btn-back { padding: 8px 16px; background: #f0f0f0; color: #333; border-radius: 8px; text-decoration: none; font-size: 13px; }  
 
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
         .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); padding: 20px; }
@@ -92,7 +92,8 @@
     </style>
 </head>
 <body>
-    <div class="sidebar">
+    <div class="sidebar">        
+        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
         <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
         <nav class="sidebar-menu">
             <div class="menu-section">Menu</div>
@@ -123,7 +124,12 @@
                 <a href="{{ route('admin.pesanan.index') }}" class="btn-back">← Kembali</a>
                 <h1>Detail Pesanan</h1>
             </div>
-            <span class="admin-badge">{{ auth()->user()->name }}</span>
+            <div class="topbar-right">
+                <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+                <span class="notification-bell">
+                    <i class="fa-solid fa-bell"></i>
+                </span>
+            </div>
         </div>
 
         @if(session('success'))
@@ -219,16 +225,72 @@
             <div class="info-value">{{ $pesanan->alamat }}</div>
             <div class="info-label">Koordinat</div>
             <div class="info-value">{{ $pesanan->latitude }}, {{ $pesanan->longitude }}</div>
-            <div class="map-placeholder">
-                🗺️ Tampilan peta akan ditambahkan setelah integrasi Google Maps API
-                <br>
-                <a href="https://maps.google.com/?q={{ $pesanan->latitude }},{{ $pesanan->longitude }}"
-                   target="_blank"
-                   style="color:#1A56A0;font-size:12px;margin-top:6px;display:inline-block;">
-                   Buka di Google Maps →
-                </a>
-            </div>
+
+            {{-- Peta --}}
+            <div id="map" style="width:100%;height:350px;border-radius:10px;margin-top:12px;"></div>
+
+            {{-- Tombol buka Google Maps --}}
+            <a href="https://maps.google.com/?q={{ $pesanan->latitude }},{{ $pesanan->longitude }}"
+                target="_blank"
+                style="display:inline-block;margin-top:10px;padding:8px 16px;background:#1A56A0;color:#fff;border-radius:8px;font-size:13px;text-decoration:none;">
+                <i class="fa-solid fa-map-location-dot"></i> Buka di Google Maps
+            </a>
         </div>
+
+        {{-- Script Google Maps --}}
+        <script>
+            function initMap() {
+                const lokasi = {
+                    lat: {{ $pesanan->latitude }},
+                    lng: {{ $pesanan->longitude }}
+                };
+
+                const map = new google.maps.Map(document.getElementById('map'), {
+                    zoom: 16,
+                    center: lokasi,
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                    fullscreenControl: true,
+                });
+
+                // Marker lokasi pelanggan
+                const marker = new google.maps.Marker({
+                    position: lokasi,
+                    map: map,
+                    title: '{{ $pesanan->pelanggan->name ?? "Pelanggan" }}',
+                    animation: google.maps.Animation.DROP,
+                });
+
+                // Info window
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div style="font-family:Segoe UI,sans-serif;padding:4px;">
+                            <div style="font-weight:600;font-size:13px;margin-bottom:4px;">
+                                {{ $pesanan->pelanggan->name ?? '-' }}
+                            </div>
+                            <div style="font-size:12px;color:#555;">
+                                {{ $pesanan->alamat }}
+                            </div>
+                            <div style="font-size:12px;color:#555;margin-top:2px;">
+                                Pesanan: <strong>{{ $pesanan->order_code }}</strong>
+                            </div>
+                        </div>
+                    `
+                });
+
+                // Buka info window otomatis
+                infoWindow.open(map, marker);
+
+                marker.addListener('click', function() {
+                    infoWindow.open(map, marker);
+                });
+            }
+        </script>
+
+        <script
+            src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&callback=initMap"
+            async defer>
+        </script>
     </div>
 </body>
 </html>

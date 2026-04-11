@@ -101,6 +101,7 @@
 </head>
 <body>
     <div class="sidebar">
+        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
         <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
         <nav class="sidebar-menu">
             <div class="menu-section">Menu</div>
@@ -126,6 +127,7 @@
     </div>
 
     <div class="main">
+
         <div class="topbar">
             <h1>Kelola Karyawan</h1>
             <div class="topbar-right">

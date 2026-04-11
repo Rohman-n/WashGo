@@ -82,6 +82,7 @@
 
     {{-- Sidebar --}}
     <div class="sidebar">
+        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
         <div class="sidebar-logo">
             WashGo
             <span>Panel Admin</span>

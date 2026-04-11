@@ -104,7 +104,8 @@
     </style>
 </head>
 <body>
-    <div class="sidebar">
+    <div class="sidebar">        
+        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
         <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
         <nav class="sidebar-menu">
             <div class="menu-section">Menu</div>
@@ -132,7 +133,15 @@
     <div class="main">
         <div class="topbar">
             <h1>Monitor Pesanan</h1>
-            <span class="admin-badge">{{ auth()->user()->name }}</span>
+            <div class="topbar-right">
+                <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+                <span class="notification-bell">
+                    <i class="fa-solid fa-bell"></i>
+                </span>
+                <span class="admin-profile">
+                    <i class="fa-solid fa-user"></i>
+                </span>
+            </div>
         </div>
 
         @if(session('success'))

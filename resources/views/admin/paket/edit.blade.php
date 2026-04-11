@@ -57,12 +57,12 @@
         .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
         .topbar h1 { font-size: 30px; font-weight: 800; color: #072645; }
         .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #666; }
-        /* admin profile */
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
         .admin-profile { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
         .notification-bell { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
+        .btn-back { padding: 8px 16px; background: #f0f0f0; color: #333; border-radius: 8px; text-decoration: none; font-size: 13px; }
 
-
-        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); padding: 24px; max-width: 600px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); padding: 24px; max-width: 1000px; }
         .form-group { margin-bottom: 20px; }
         label { display: block; font-size: 13px; font-weight: 500; color: #444; margin-bottom: 6px; }
         input[type="text"], input[type="number"], select, textarea {
@@ -80,7 +80,8 @@
     </style>
 </head>
 <body>
-    <div class="sidebar">
+    <div class="sidebar">        
+        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
         <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
         <nav class="sidebar-menu">
             <div class="menu-section">Menu</div>
@@ -111,7 +112,12 @@
                 <a href="{{ route('admin.paket.index') }}" class="btn-back">← Kembali</a>
                 <h1>Edit Paket Layanan</h1>
             </div>
-            <span class="admin-badge">{{ auth()->user()->name }}</span>
+            <div class="topbar-right">
+                <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+                <span class="notification-bell">
+                    <i class="fa-solid fa-bell"></i>
+                </span>
+            </div>
         </div>
 
         <div class="card">

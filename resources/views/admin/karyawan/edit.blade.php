@@ -80,8 +80,9 @@
 </head>
 <body>
     <div class="sidebar">
-        <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
+        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
         <nav class="sidebar-menu">
+            <div class="menu-section">Menu</div>
             <a href="{{ route('admin.dashboard') }}" class="menu-item ">
                 <i class="fa-solid fa-chart-line menu-dashboard"></i></a>
             <a href="{{ route('admin.pelanggan.index') }}" class="menu-item">
@@ -109,7 +110,12 @@
                 <a href="{{ route('admin.karyawan.index') }}" class="btn-back">← Kembali</a>
                 <h1>Edit Karyawan</h1>
             </div>
-            <span class="admin-badge">{{ auth()->user()->name }}</span>
+            <div class="topbar-right">
+                <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+                <span class="notification-bell">
+                    <i class="fa-solid fa-bell"></i>
+                </span>
+            </div>
         </div>
 
         <div class="card">

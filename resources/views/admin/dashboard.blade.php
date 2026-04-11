@@ -90,6 +90,7 @@
 
     {{-- Sidebar --}}
     <div class="sidebar">
+        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
         <div class="sidebar-logo">
             WashGo
             <span>Panel Admin</span>
@@ -194,7 +195,7 @@
         <div class="card">
             <div class="card-header">
                 <h2>Pesanan Terbaru</h2>
-                <a href="#" class="btn-sm">Lihat Semua</a>
+                <a href="{{ route('admin.pesanan.index') }}" class="btn-sm">Lihat Semua</a>
             </div>
             <table>
                 <thead>
