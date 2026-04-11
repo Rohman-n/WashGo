@@ -1,28 +1,45 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Peta Lokasi — WashGo Admin</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; display: flex; min-height: 100vh; }
+                body { font-family: 'Fredoka One', sans-serif; background: #f0f4f8; display: flex; min-height: 100vh; }
 
-        .sidebar { width: 240px; min-height: 100vh; background: #1A56A0; color: #fff; position: fixed; top: 0; left: 0; z-index: 100; }
-        .sidebar-logo { padding: 24px 20px; font-size: 22px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        /* Sidebar */
+        .sidebar { width: 180px; min-height: 100vh; background: #1A56A0; color: #ffffff; position: fixed; top: 0; left: 0; }
+        .sidebar-logo { cursor: pointer; padding: 34px 20px; font-size: 30px; font-weight: 700; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .sidebar-logo span { font-size: 13px; font-weight: 400; display: block; opacity: 0.7; margin-top: 2px; }
-        .sidebar-menu { padding: 16px 0; }
+        .sidebar-menu { padding: 12px 0; }
         .menu-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,0.8); text-decoration: none; transition: background 0.2s; }
-        .menu-item:hover, .menu-item.active { background: rgba(255,255,255,0.15); color: #fff; }
-        .menu-item.active { border-left: 3px solid #fff; }
-        .menu-section { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.4); padding: 16px 20px 6px; }
-        .logout-form { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); position: absolute; bottom: 0; width: 100%; }
-        .btn-logout { width: 100%; padding: 10px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 13px; cursor: pointer; }
+        .menu-item:hover, .menu-item.active { background: rgba(255, 255, 255, 0.15); color: #fff; }
+        .menu-item.active { border-left: 3px solid #ffffff; }
+        .menu-section { font-size: 15px; font-weight: 600; letter-spacing: 1px; text-align: center; text-transform: uppercase; color: rgba(255, 255, 255, 0.8); padding: 16px 20px 6px; }
+        .menu-dashboard { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
+        .menu-pelanggan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
+        .menu-karyawan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; } 
+        .menu-paket { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
+        .menu-pesanan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; }  
+        .menu-peta { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; }
 
-        .main { margin-left: 240px; flex: 1; padding: 28px; display: flex; flex-direction: column; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .topbar h1 { font-size: 20px; font-weight: 600; color: #1a2a3a; }
-        .admin-badge { background: #1A56A0; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; }
+        /* Logout */
+        .logout-form { margin-top: auto; padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); position: absolute; bottom: 0; width: 100%; }
+        .btn-logout { width: 100%; padding: 10px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 13px; cursor: pointer; transition: background 0.2s; }
+        .btn-logout:hover { background: rgba(255,255,255,0.2); }
+
+        /* Main */
+        .main { margin-left: 180px; flex: 1; padding: 30px; }
+
+        /* Topbar */
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .topbar h1 { font-size: 30px; font-weight: 800; color: #072645; }
+        .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #666; }
+        /* admin profile */
+        .admin-profile { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
+        .notification-bell { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
 
         .content-grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; flex: 1; }
 
@@ -73,12 +90,18 @@
         <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
         <nav class="sidebar-menu">
             <div class="menu-section">Menu</div>
-            <a href="{{ route('admin.dashboard') }}" class="menu-item">📊 Dashboard</a>
-            <a href="{{ route('admin.pelanggan.index') }}" class="menu-item">👥 Pelanggan</a>
-            <a href="{{ route('admin.karyawan.index') }}" class="menu-item">🧹 Karyawan</a>
-            <a href="{{ route('admin.paket.index') }}" class="menu-item">📦 Paket Layanan</a>
-            <a href="{{ route('admin.pesanan.index') }}" class="menu-item">🧾 Pesanan</a>
-            <a href="{{ route('admin.peta.index') }}" class="menu-item active">🗺️ Peta Lokasi</a>
+            <a href="{{ route('admin.dashboard') }}" class="menu-item">
+                <i class="fa-solid fa-chart-line menu-dashboard"></i></a>
+            <a href="{{ route('admin.pelanggan.index') }}" class="menu-item">
+                <i class="fa-solid fa-users menu-pelanggan"></i></a>
+            <a href="{{ route('admin.karyawan.index') }}" class="menu-item">
+                <i class="fa-solid fa-user-tie menu-karyawan"></i></a>
+            <a href="{{ route('admin.paket.index') }}" class="menu-item">
+                <i class="fa-solid fa-inbox menu-paket"></i></a>
+            <a href="{{ route('admin.pesanan.index') }}" class="menu-item">
+                <i class="fa-solid fa-receipt menu-pesanan"></i></a>
+            <a href="{{ route('admin.peta.index') }}" class="menu-item active">
+                <i class="fa-solid fa-map-marker-alt menu-peta"></i></a>
         </nav>
         <div class="logout-form">
             <form action="{{ route('logout') }}" method="POST">
@@ -147,21 +170,21 @@
     {{-- Data pesanan untuk JavaScript --}}
     <script>
         const pesananData = {!! $pesanan->map(function($p) {
-            return [
-                'id'        => $p->id,
-                'code'      => $p->order_code,
-                'pelanggan' => $p->pelanggan->name ?? '-',
-                'paket'     => $p->paket->nama ?? '-',
-                'karyawan'  => $p->karyawan->name ?? 'Belum diassign',
-                'harga'     => number_format($p->total_harga, 0, ',', '.'),
-                'status'    => $p->status,
-                'label'     => $p->label_status,
-                'alamat'    => $p->alamat,
-                'lat'       => (float) $p->latitude,
-                'lng'       => (float) $p->longitude,
-                'url'       => route('admin.pesanan.show', $p->id),
-            ];
-        }));
+        return [
+            'id'        => $p->id,
+            'code'      => $p->order_code,
+            'pelanggan' => $p->pelanggan->name ?? '-',
+            'paket'     => $p->paket->nama ?? '-',
+            'karyawan'  => optional($p->karyawan)->name ?? 'Belum diassign',
+            'harga'     => number_format($p->total_harga, 0, ',', '.'),
+            'status'    => $p->status,
+            'label'     => $p->label_status,
+            'alamat'    => $p->alamat,
+            'lat'       => (float) $p->latitude,
+            'lng'       => (float) $p->longitude,
+            'url'       => route('admin.pesanan.show', $p->id),
+        ];
+    })->toJson() !!};
 
         const markerColors = {
             'pending':          '#e65100',
@@ -178,6 +201,42 @@
         let activeItem = null;
 
         function initMap() {
+
+            function getMarkerIcon(status) {
+                const colors = {
+                    'pending':          '#e65100',
+                    'dikonfirmasi':     '#1565c0',
+                    'dalam_perjalanan': '#6a1b9a',
+                    'tiba':             '#00695c',
+                    'selesai':          '#2e7d32',
+                    'dibatalkan':       '#c62828',
+                };
+
+                const icons = {
+                    'pending':          'fa-clock',
+                    'dikonfirmasi':     'fa-check',
+                    'dalam_perjalanan': 'fa-motorcycle',
+                    'tiba':             'fa-location-dot',
+                    'selesai':          'fa-circle-check',
+                    'dibatalkan':       'fa-circle-xmark',
+                };
+
+                const color = colors[status] || '#888';
+                const icon  = icons[status]  || 'fa-circle';
+
+                return {
+                    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="50" viewBox="0 0 40 50">
+                            <path d="M20 0C9 0 0 9 0 20c0 14 20 30 20 30s20-16 20-30C40 9 31 0 20 0z"
+                                fill="${color}" stroke="white" stroke-width="2"/>
+                            <circle cx="20" cy="20" r="12" fill="white"/>
+                        </svg>
+                    `),
+                    scaledSize: new google.maps.Size(40, 50),
+                    anchor: new google.maps.Point(20, 50),
+                };
+            }
+
             // Default center: Indonesia
             const center = pesananData.length > 0
                 ? { lat: pesananData[0].lat, lng: pesananData[0].lng }
@@ -199,14 +258,8 @@
                     position: { lat: p.lat, lng: p.lng },
                     map: map,
                     title: p.code,
-                    icon: {
-                        path: google.maps.SymbolPath.CIRCLE,
-                        scale: 10,
-                        fillColor: markerColors[p.status] || '#888',
-                        fillOpacity: 1,
-                        strokeColor: '#fff',
-                        strokeWeight: 2,
-                    }
+                    icon: getMarkerIcon(p.status),
+                    animation: google.maps.Animation.DROP, // animasi jatuh saat marker muncul
                 });
 
                 marker.addListener('click', function() {
@@ -223,7 +276,7 @@
                 map.fitBounds(bounds);
             }
         }
-
+        
         function showInfo(marker, p) {
             const content = `
                 <div style="font-family:Segoe UI,sans-serif;min-width:200px;">
@@ -265,9 +318,6 @@
     </script>
 
     {{-- Load Google Maps API --}}
-    <script
-        src="https://maps.googleapis.com/maps/api/js?key={{ $apiKey }}&callback=initMap"
-        async defer>
-    </script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ $apiKey }}&callback=initMap" async defer></script>
 </body>
 </html>
