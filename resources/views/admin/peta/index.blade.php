@@ -268,7 +268,7 @@
                     map: map,
                     title: p.code,
                     icon: getMarkerIcon(p.status),
-                    animation: google.maps.Animation.DROP, // animasi jatuh saat marker muncul
+                    animation: google.maps.Animation.DROP, 
                 });
 
                 marker.addListener('click', function() {
