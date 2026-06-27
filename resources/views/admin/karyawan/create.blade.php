@@ -1,151 +1,77 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Karyawan — WashGo Admin</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+@extends('layouts.admin')
 
-        body { font-family: 'Fredoka One', sans-serif; background: #f0f4f8; display: flex; min-height: 100vh; }
+@section('title', 'Tambah Karyawan')
+@section('page-title', 'Tambah Karyawan')
 
-        /* Sidebar */
-        .sidebar { width: 180px; min-height: 100vh; background: #1A56A0; color: #ffffff; position: fixed; top: 0; left: 0; }
-        .sidebar-logo { cursor: pointer; padding: 34px 20px; font-size: 30px; font-weight: 700; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebar-logo span { font-size: 13px; font-weight: 400; display: block; opacity: 0.7; margin-top: 2px; }
-        .sidebar-menu { padding: 12px 0; }
-        .menu-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,0.8); text-decoration: none; transition: background 0.2s; }
-        .menu-item:hover, .menu-item.active { background: rgba(255, 255, 255, 0.15); color: #fff; }
-        .menu-item.active { border-left: 3px solid #ffffff; }
-        .menu-section { font-size: 15px; font-weight: 600; letter-spacing: 1px; text-align: center; text-transform: uppercase; color: rgba(255, 255, 255, 0.8); padding: 16px 20px 6px; }
-        .menu-dashboard { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
-        .menu-pelanggan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
-        .menu-karyawan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; } 
-        .menu-paket { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
-        .menu-pesanan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; }  
-        .menu-peta { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; }
-        .logout-form { margin-top: auto; padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); position: absolute; bottom: 0; width: 100%; }
-        .btn-logout { width: 100%; padding: 10px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 13px; cursor: pointer; transition: background 0.2s; }
-        .btn-logout:hover { background: rgba(255,255,255,0.2); }
+@section('content')
 
-        /* Main */
-        .main { margin-left: 180px; flex: 1; padding: 30px; }
+<!-- Header bar -->
+<div class="flex items-center gap-4 mb-6">
+    <a href="{{ route('admin.karyawan.index') }}" class="bg-surface-container border border-outline-variant text-on-surface px-4 py-2 rounded-lg text-body-md hover:bg-surface-container-high transition flex items-center gap-1.5 shadow-sm font-bold">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        Kembali
+    </a>
+</div>
 
-        /* Topbar */
-        .topbar-left { display: flex; align-items: center; gap: 12px; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .topbar h1 { font-size: 30px; font-weight: 800; color: #072645; }
-        .btn-back { padding: 8px 16px; background: #f0f0f0; color: #333; border-radius: 8px; text-decoration: none; font-size: 13px; }
-        .admin-profile { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
-        .notification-bell { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
-
-        
-        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); padding: 24px; max-width: 1000px; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; font-size: 13px; font-weight: 500; color: #444; margin-bottom: 6px; }
-        input[type="text"], input[type="email"], input[type="password"] {
-            width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s;
-        }
-        input:focus { border-color: #1A56A0; }
-        .input-error { border-color: #e74c3c !important; }
-        .error-msg { font-size: 12px; color: #e74c3c; margin-top: 4px; }
-        .form-hint { font-size: 11px; color: #aaa; margin-top: 4px; }
-        .form-actions { display: flex; gap: 12px; margin-top: 24px; }
-        .btn-simpan { padding: 10px 24px; background: #0F7B6C; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
-        .btn-simpan:hover { background: #085041; }
-        .btn-batal { padding: 10px 20px; background: #f0f0f0; color: #555; border: none; border-radius: 8px; font-size: 14px; text-decoration: none; }
-    </style>
-</head>
-<body>
-    <div class="sidebar">
-        <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
-        <nav class="sidebar-menu">
-            <div class="menu-section">Menu</div>
-            <a href="{{ route('admin.dashboard') }}" class="menu-item">
-                <i class="fa-solid fa-chart-line menu-dashboard"></i></a>
-            <a href="{{ route('admin.pelanggan.index') }}" class="menu-item">
-                <i class="fa-solid fa-users menu-pelanggan"></i></a>
-            <a href="{{ route('admin.karyawan.index') }}" class="menu-item active">
-                <i class="fa-solid fa-user-tie menu-karyawan"></i></a>
-            <a href="{{ route('admin.paket.index') }}" class="menu-item">
-                <i class="fa-solid fa-inbox menu-paket"></i></a>
-            <a href="{{ route('admin.pesanan.index') }}" class="menu-item">
-                <i class="fa-solid fa-receipt menu-pesanan"></i></a>
-            <a href="{{ route('admin.peta.index') }}" class="menu-item">
-                <i class="fa-solid fa-map-marker-alt menu-peta"></i></a>
-        </nav>
-        <div class="logout-form">
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn-logout">Keluar</button>
-            </form>
-        </div>
+<!-- Form Card -->
+<div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden max-w-3xl">
+    <div class="p-6 border-b border-outline-variant bg-surface-container-low">
+        <h3 class="font-headline-md text-headline-md text-on-surface">Form Registrasi Karyawan Baru</h3>
+        <p class="text-body-md text-on-surface-variant">Buatkan profil login mobile untuk staff pembersih WashGo.</p>
     </div>
 
-    <div class="main">
-        <div class="topbar">
-            <div class="topbar-left">
-                <a href="{{ route('admin.karyawan.index') }}" class="btn-back">← Kembali</a>
-                <h1>Tambah Karyawan</h1>
-            </div>
-            <div class="topbar-right">
-                <span>{{ now()->translatedFormat('l, d F Y') }}</span>
-                <span class="notification-bell">
-                    <i class="fa-solid fa-bell"></i>
-                </span>
-            </div>
+    <form action="{{ route('admin.karyawan.store') }}" method="POST" class="p-6 space-y-6">
+        @csrf
+
+        <div class="flex flex-col gap-2">
+            <label for="name" class="text-label-sm font-label-sm text-on-surface-variant">Nama Lengkap</label>
+            <input type="text" id="name" name="name" value="{{ old('name') }}"
+                placeholder="Contoh: Budi Santoso"
+                class="p-3 bg-surface border {{ $errors->has('name') ? 'border-error' : 'border-outline-variant' }} rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none w-full transition-all">
+            @error('name')<p class="text-xs text-error font-semibold mt-1">{{ $message }}</p>@enderror
         </div>
 
-        <div class="card">
-            <form action="{{ route('admin.karyawan.store') }}" method="POST">
-                @csrf
-
-                <div class="form-group">
-                    <label for="name">Nama Lengkap</label>
-                    <input type="text" id="name" name="name" value="{{ old('name') }}"
-                        placeholder="Contoh: Budi Santoso"
-                        class="{{ $errors->has('name') ? 'input-error' : '' }}">
-                    @error('name')<p class="error-msg">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}"
-                        placeholder="budi@washgo.com"
-                        class="{{ $errors->has('email') ? 'input-error' : '' }}">
-                    @error('email')<p class="error-msg">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="phone">Nomor HP</label>
-                    <input type="text" id="phone" name="phone" value="{{ old('phone') }}"
-                        placeholder="08xxxxxxxxxx"
-                        class="{{ $errors->has('phone') ? 'input-error' : '' }}">
-                    @error('phone')<p class="error-msg">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password"
-                        placeholder="Minimal 6 karakter"
-                        class="{{ $errors->has('password') ? 'input-error' : '' }}">
-                    @error('password')<p class="error-msg">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="password_confirmation">Konfirmasi Password</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation"
-                        placeholder="Ulangi password">
-                    <p class="form-hint">Password akan digunakan karyawan untuk login ke aplikasi mobile.</p>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn-simpan">Simpan Karyawan</button>
-                    <a href="{{ route('admin.karyawan.index') }}" class="btn-batal">Batal</a>
-                </div>
-            </form>
+        <div class="flex flex-col gap-2">
+            <label for="email" class="text-label-sm font-label-sm text-on-surface-variant">Email</label>
+            <input type="email" id="email" name="email" value="{{ old('email') }}"
+                placeholder="budi@washgo.com"
+                class="p-3 bg-surface border {{ $errors->has('email') ? 'border-error' : 'border-outline-variant' }} rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none w-full transition-all">
+            @error('email')<p class="text-xs text-error font-semibold mt-1">{{ $message }}</p>@enderror
         </div>
-    </div>
-</body>
-</html>
+
+        <div class="flex flex-col gap-2">
+            <label for="phone" class="text-label-sm font-label-sm text-on-surface-variant">Nomor HP</label>
+            <input type="text" id="phone" name="phone" value="{{ old('phone') }}"
+                placeholder="08xxxxxxxxxx"
+                class="p-3 bg-surface border {{ $errors->has('phone') ? 'border-error' : 'border-outline-variant' }} rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none w-full transition-all">
+            @error('phone')<p class="text-xs text-error font-semibold mt-1">{{ $message }}</p>@enderror
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label for="password" class="text-label-sm font-label-sm text-on-surface-variant">Password</label>
+            <input type="password" id="password" name="password"
+                placeholder="Minimal 6 karakter"
+                class="p-3 bg-surface border {{ $errors->has('password') ? 'border-error' : 'border-outline-variant' }} rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none w-full transition-all">
+            @error('password')<p class="text-xs text-error font-semibold mt-1">{{ $message }}</p>@enderror
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label for="password_confirmation" class="text-label-sm font-label-sm text-on-surface-variant">Konfirmasi Password</label>
+            <input type="password" id="password_confirmation" name="password_confirmation"
+                placeholder="Ulangi password"
+                class="p-3 bg-surface border border-outline-variant rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none w-full transition-all">
+            <p class="text-[11px] text-on-surface-variant mt-1">Password akan digunakan karyawan untuk login ke aplikasi mobile.</p>
+        </div>
+
+        <div class="flex gap-4 pt-4 border-t border-outline-variant">
+            <button type="submit" class="bg-primary text-on-primary px-6 py-3 rounded-lg font-bold text-body-md hover:opacity-90 transition-all shadow-sm">
+                Simpan Karyawan
+            </button>
+            <a href="{{ route('admin.karyawan.index') }}" class="bg-surface-container border border-outline-variant text-on-surface px-6 py-3 rounded-lg text-body-md hover:bg-surface-container-high transition-all font-bold">
+                Batal
+            </a>
+        </div>
+    </form>
+</div>
+
+@endsection

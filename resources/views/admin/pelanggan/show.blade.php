@@ -1,173 +1,111 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <meta charset="UTF-8">
-    <title>Detail Pelanggan — WashGo Admin</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Fredoka One', sans-serif; background: #f0f4f8; display: flex; min-height: 100vh; }
+@extends('layouts.admin')
 
-        /* Sidebar */
-        .sidebar { width: 180px; min-height: 100vh; background: #1A56A0; color: #ffffff; position: fixed; top: 0; left: 0; }
-        .sidebar-logo { cursor: pointer; padding: 34px 20px; font-size: 30px; font-weight: 700; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebar-logo span { font-size: 13px; font-weight: 400; display: block; opacity: 0.7; margin-top: 2px; }
-        .sidebar-menu { padding: 12px 0; }
-        .menu-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,0.8); text-decoration: none; transition: background 0.2s; }
-        .menu-item:hover, .menu-item.active { background: rgba(255, 255, 255, 0.15); color: #fff; }
-        .menu-item.active { border-left: 3px solid #ffffff; }
-        .logout-form { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); position: absolute; bottom: 0; width: 100%; }
-        .btn-logout { width: 100%; padding: 10px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 13px; cursor: pointer; }
-        .menu-section { font-size: 15px; font-weight: 600; letter-spacing: 1px; text-align: center; text-transform: uppercase; color: rgba(255, 255, 255, 0.8); padding: 16px 20px 6px; }
-        .menu-dashboard { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
-        .menu-pelanggan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
-        .menu-karyawan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; } 
-        .menu-paket { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto;}
-        .menu-pesanan { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; }  
-        .menu-peta { background: rgba(255, 255, 255, 0); color: #ffffff; padding: 5px 15px; font-size: 18px; display: flex; margin: auto; }
+@section('title', 'Detail Pelanggan')
+@section('page-title', 'Detail Pelanggan')
 
-        /* Main */
-        .main { margin-left: 180px; flex: 1; padding: 30px; }
+@section('content')
 
-        /* Topbar */
-        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .topbar h1 { font-size: 30px; font-weight: 800; color: #072645; }
-        .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #666; }
-        .btn-back { padding: 8px 16px; background: #D6E8EE; color: #333333; border-radius: 8px; text-decoration: none; font-size: 13px; }
-        .admin-profile { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
-        .notification-bell { background: rgb(255, 255, 255); color: #072645; padding: 10px 15px; font-size: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05);}
+<!-- Header bar -->
+<div class="flex items-center gap-4 mb-6">
+    <a href="{{ route('admin.pelanggan.index') }}" class="bg-surface-container border border-outline-variant text-on-surface px-4 py-2 rounded-lg text-body-md hover:bg-surface-container-high transition flex items-center gap-1.5 shadow-sm font-bold">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        Kembali
+    </a>
+</div>
 
-
-        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
-        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); padding: 20px; }
-        .card h2 { font-size: 14px; font-weight: 600; color: #1a2a3a; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
-
-        .avatar-lg { width: 64px; height: 64px; border-radius: 50%; background: #1A56A0; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; margin: 0 auto 16px; }
-        .info-label { font-size: 11px; color: #888; font-weight: 500; text-transform: uppercase; margin-bottom: 3px; }
-        .info-value { font-size: 14px; color: #1a2a3a; margin-bottom: 14px; }
-
-        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 500; }
-        .badge-active   { background: #e8f5e9; color: #2e7d32; }
-        .badge-inactive { background: #ffebee; color: #c62828; }
-        .badge-green  { background: #e8f5e9; color: #2e7d32; }
-        .badge-orange { background: #fff3e0; color: #e65100; }
-        .badge-blue   { background: #e3f2fd; color: #1565c0; }
-        .badge-purple { background: #f3e5f5; color: #6a1b9a; }
-        .badge-red    { background: #ffebee; color: #c62828; }
-        .badge-teal   { background: #e0f2f1; color: #00695c; }
-
-        table { width: 100%; border-collapse: collapse; }
-        th { padding: 10px 12px; text-align: left; font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; background: #fafafa; border-bottom: 1px solid #f0f0f0; }
-        td { padding: 10px 12px; font-size: 13px; color: #333; border-bottom: 1px solid #f9f9f9; }
-        tr:last-child td { border-bottom: none; }
-
-        .empty-state { text-align: center; padding: 24px; color: #aaa; font-size: 13px; }
-    </style>
-</head>
-<body>
-    <a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit;">
-    <div class="sidebar">
-        <div class="sidebar-logo">WashGo <span>Panel Admin</span></div>
-        <nav class="sidebar-menu">
-            <div class="menu-section">Menu</div>
-            <a href="{{ route('admin.dashboard') }}" class="menu-item ">
-                <i class="fa-solid fa-chart-line menu-dashboard"></i></a>
-            <a href="{{ route('admin.pelanggan.index') }}" class="menu-item active">
-                <i class="fa-solid fa-users menu-pelanggan"></i></a>
-            <a href="{{ route('admin.karyawan.index') }}" class="menu-item ">
-                <i class="fa-solid fa-user-tie menu-karyawan"></i></a>
-            <a href="{{ route('admin.paket.index') }}" class="menu-item">
-                <i class="fa-solid fa-inbox menu-paket"></i></a>
-            <a href="{{ route('admin.pesanan.index') }}" class="menu-item">
-                <i class="fa-solid fa-receipt menu-pesanan"></i></a>
-            <a href="{{ route('admin.peta.index') }}" class="menu-item">
-                <i class="fa-solid fa-map-marker-alt menu-peta"></i></a>
-        </nav>
-        <div class="logout-form">
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn-logout">Keluar</button>
-            </form>
+<!-- Bento Grid layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-6">
+    
+    <!-- Info Pelanggan Card -->
+    <div class="lg:col-span-4 bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden p-6 flex flex-col items-center">
+        <div class="w-16 h-16 rounded-full bg-primary-fixed text-primary flex items-center justify-center text-2xl font-bold mb-4 shadow-sm">
+            {{ strtoupper(substr($user->name, 0, 1)) }}
         </div>
-    </div>
-
-    <div class="main">
-        <div class="topbar">
-            <div style="display:flex;align-items:center;gap:12px;">
-                <a href="{{ route('admin.pelanggan.index') }}" class="btn-back">← Kembali</a>
-                <h1>Detail Pelanggan</h1>
+        <h3 class="font-headline-md text-headline-md text-on-surface text-center mb-6">{{ $user->name }}</h3>
+        
+        <div class="w-full space-y-4">
+            <div>
+                <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Email</p>
+                <p class="text-body-md text-on-surface font-semibold">{{ $user->email }}</p>
             </div>
-            <div class="topbar-right">
-                <span>{{ now()->translatedFormat('l, d F Y') }}</span>
-                <span class="notification-bell">
-                    <i class="fa-solid fa-bell"></i>
+            <div>
+                <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1">No. HP</p>
+                <p class="text-body-md text-on-surface font-data-mono text-data-mono">{{ $user->phone ?? '-' }}</p>
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Status Akun</p>
+                <span class="badge-{{ $user->is_active ? 'selesai' : 'dibatalkan' }} text-xs inline-block mt-0.5">
+                    {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                 </span>
             </div>
+            <div>
+                <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Bergabung Sejak</p>
+                <p class="text-body-md text-on-surface-variant">{{ $user->created_at->format('d M Y') }}</p>
+            </div>
         </div>
 
-        <div class="grid">
-            {{-- Info Pelanggan --}}
-            <div class="card">
-                <div class="avatar-lg">{{ strtoupper(substr($user->name, 0, 1)) }}</div>
-                <h2 style="text-align:center;border:none;margin-bottom:20px;">{{ $user->name }}</h2>
-                <div class="info-label">Email</div>
-                <div class="info-value">{{ $user->email }}</div>
-                <div class="info-label">No. HP</div>
-                <div class="info-value">{{ $user->phone ?? '-' }}</div>
-                <div class="info-label">Status Akun</div>
-                <div class="info-value">
-                    <span class="badge {{ $user->is_active ? 'badge-active' : 'badge-inactive' }}">
-                        {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
-                    </span>
-                </div>
-                <div class="info-label">Bergabung Sejak</div>
-                <div class="info-value">{{ $user->created_at->format('d M Y') }}</div>
+        <form action="{{ route('admin.pelanggan.toggle', $user) }}" method="POST" class="w-full mt-8 pt-6 border-t border-outline-variant">
+            @csrf
+            <button type="submit"
+                class="w-full py-3 rounded-lg font-bold text-body-md transition-all duration-150 shadow-sm
+                {{ $user->is_active ? 'bg-error-container text-on-error-container hover:bg-error-container/80' : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100' }}"
+                onclick="return confirm('{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun ini?')">
+                {{ $user->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}
+            </button>
+        </form>
+    </div>
 
-                <form action="{{ route('admin.pelanggan.toggle', $user) }}" method="POST" style="margin-top:8px;">
-                    @csrf
-                    <button type="submit"
-                        style="width:100%;padding:10px;border:none;border-radius:8px;font-size:13px;cursor:pointer;background:{{ $user->is_active ? '#ffebee' : '#e8f5e9' }};color:{{ $user->is_active ? '#c62828' : '#2e7d32' }};"
-                        onclick="return confirm('{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun ini?')">
-                        {{ $user->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}
-                    </button>
-                </form>
-            </div>
-
-            {{-- Riwayat Pesanan --}}
-            <div class="card">
-                <h2>Riwayat Pesanan Terakhir</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Kode</th>
-                            <th>Paket</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                            <th>Tanggal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($pesanan as $p)
-                        <tr>
-                            <td><strong>{{ $p->order_code }}</strong></td>
-                            <td>{{ $p->paket->nama ?? '-' }}</td>
-                            <td>Rp {{ number_format($p->total_harga, 0, ',', '.') }}</td>
-                            <td>
-                                <span class="badge badge-{{ $p->badge_color }}">
-                                    {{ $p->label_status }}
-                                </span>
-                            </td>
-                            <td>{{ $p->created_at->format('d M Y') }}</td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="5" class="empty-state">Belum ada riwayat pesanan</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+    <!-- Riwayat Pesanan Card -->
+    <div class="lg:col-span-8 bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-6 border-b border-outline-variant bg-surface-container-low">
+            <h3 class="font-headline-md text-headline-md text-on-surface">Riwayat Pesanan Terakhir</h3>
+        </div>
+        
+        <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                    <tr class="text-xs text-on-surface-variant uppercase tracking-wider">
+                        <th class="px-6 py-4">Kode</th>
+                        <th class="px-6 py-4">Paket</th>
+                        <th class="px-6 py-4">Total</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4">Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                    @forelse($pesanan as $p)
+                    <tr class="hover:bg-surface-container-lowest transition-colors">
+                        <td class="px-6 py-4 text-sm font-bold text-primary">
+                            {{ $p->order_code }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-on-surface font-semibold">
+                            {{ $p->paket->nama ?? '-' }}
+                        </td>
+                        <td class="px-6 py-4 text-sm font-bold text-on-surface">
+                            Rp {{ number_format($p->total_harga, 0, ',', '.') }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="badge-{{ $p->status }}">
+                                {{ $p->label_status }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-on-surface-variant font-data-mono text-data-mono">
+                            {{ $p->created_at->format('d M Y') }}
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-on-surface-variant">
+                            <span class="material-symbols-outlined text-3xl mb-2 block text-outline">receipt_long</span>
+                            Belum ada riwayat pesanan
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
-</body>
-</html>
+
+</div>
+
+@endsection

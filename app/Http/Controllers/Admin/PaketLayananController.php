@@ -88,6 +88,14 @@ class PaketLayananController extends Controller
     public function destroy(PaketLayanan $paket)
     {
         $nama = $paket->nama;
+
+        // Cek apakah paket sedang digunakan di tabel pesanan
+        $hasOrders = \App\Models\Pesanan::where('paket_id', $paket->id)->exists();
+        
+        if ($hasOrders) {
+            return back()->with('error', "Gagal menghapus! Paket '{$nama}' tidak dapat dihapus karena sudah memiliki riwayat pesanan. Silakan nonaktifkan statusnya sebagai gantinya.");
+        }
+
         $paket->delete();
 
         return redirect()->route('admin.paket.index')

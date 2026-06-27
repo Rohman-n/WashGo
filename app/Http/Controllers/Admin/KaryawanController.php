@@ -124,6 +124,14 @@ class KaryawanController extends Controller
     {
         if ($user->role !== 'karyawan') abort(404);
         $nama = $user->name;
+
+        // Cek apakah karyawan sedang digunakan di tabel pesanan
+        $hasOrders = \App\Models\Pesanan::where('karyawan_id', $user->id)->exists();
+        
+        if ($hasOrders) {
+            return back()->with('error', "Gagal menghapus! Karyawan '{$nama}' tidak dapat dihapus karena sudah memiliki riwayat pesanan. Silakan nonaktifkan statusnya sebagai gantinya.");
+        }
+
         $user->delete();
 
         return redirect()->route('admin.karyawan.index')

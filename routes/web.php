@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\KaryawanController;
 use App\Http\Controllers\Admin\PaketLayananController;
 use App\Http\Controllers\Admin\PesananController;
 use App\Http\Controllers\Admin\PetaController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\PengaturanController;
 
 
 
@@ -85,5 +87,46 @@ Route::prefix('admin')
         // Peta Lokasi
         Route::get('/peta', [PetaController::class, 'index'])
             ->name('peta.index');
-});
 
+        // Laporan Analitik
+        Route::get('/laporan', [LaporanController::class, 'index'])
+            ->name('laporan.index');
+        Route::get('/laporan/rincian', [LaporanController::class, 'rincian'])
+            ->name('laporan.rincian');
+
+        // Pengaturan Sistem
+        Route::get('/pengaturan', [PengaturanController::class, 'index'])
+            ->name('pengaturan.index');
+        Route::post('/pengaturan', [PengaturanController::class, 'update'])
+            ->name('pengaturan.update');
+
+        // Notifications
+        Route::get('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])
+            ->name('notifications.read');
+
+        // Route bantuan untuk testing
+        Route::get('/insert-dummy-telkom', function () {
+            $pelanggan = \App\Models\User::where('role', 'pelanggan')->first();
+            $paket = \App\Models\PaketLayanan::first();
+            
+            if (!$pelanggan || !$paket) {
+                return 'Gagal: Data pelanggan atau paket belum ada di database. Pastikan sudah menjalankan seeder.';
+            }
+
+            \App\Models\Pesanan::create([
+                'order_code' => 'ORD-TLKM' . rand(100, 999),
+                'pelanggan_id' => $pelanggan->id,
+                'karyawan_id' => null,
+                'paket_id' => $paket->id,
+                'status' => 'pending',
+                'latitude' => -6.974001,
+                'longitude' => 107.630348,
+                'alamat' => 'Gedung Tokong Nanas, Telkom University, Jl. Telekomunikasi. 1, Terusan Buahbatu, Bandung',
+                'total_harga' => $paket->harga,
+                'tipe' => 'on_demand',
+                'catatan' => 'Tolong telepon kalau sudah sampai di gerbang depan Telkom ya mas.',
+            ]);
+
+            return redirect()->route('admin.peta.index')->with('success', 'Data pesanan dummy di Telkom University berhasil ditambahkan!');
+        })->name('dummy.telkom');
+});

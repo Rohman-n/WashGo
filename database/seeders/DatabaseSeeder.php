@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class DatabaseSeeder extends Seeder
 {
@@ -13,11 +13,47 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call([
+            AdminSeeder::class,
+            BannerSeeder::class,
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Seeder untuk Karyawan
+        User::create([
+            'name'      => 'Karyawan Satu',
+            'email'     => 'karyawan1@washgo.com',
+            'password'  => Hash::make('karyawan123'),
+            'role'      => 'karyawan',
+            'is_active' => true,
+            'phone'     => '081234567891',
+        ]);
+
+        User::create([
+            'name'      => 'Karyawan Dua',
+            'email'     => 'karyawan2@washgo.com',
+            'password'  => Hash::make('karyawan123'),
+            'role'      => 'karyawan',
+            'is_active' => true,
+            'phone'     => '081234567892',
+        ]);
+
+        // Seeder untuk Pelanggan (User)
+        User::create([
+            'name'      => 'Pelanggan Satu',
+            'email'     => 'pelanggan1@washgo.com',
+            'password'  => Hash::make('pelanggan123'),
+            'role'      => 'pelanggan',
+            'is_active' => true,
+            'phone'     => '081234567893',
+        ]);
+
+        User::create([
+            'name'      => 'Pelanggan Dua',
+            'email'     => 'pelanggan2@washgo.com',
+            'password'  => Hash::make('pelanggan123'),
+            'role'      => 'pelanggan',
+            'is_active' => true,
+            'phone'     => '081234567894',
         ]);
     }
 }

@@ -68,6 +68,9 @@ class PesananController extends Controller
             'catatan'      => $request->catatan,
         ]);
 
+        $usersToNotify = \App\Models\User::whereIn('role', ['admin', 'karyawan'])->get();
+        \Illuminate\Support\Facades\Notification::send($usersToNotify, new \App\Notifications\NewOrderNotification($pesanan));
+
         return response()->json([
             'message' => 'Pesanan berhasil dibuat.',
             'data'    => $pesanan->load('paket'),
